@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NDM Advogados — Análise de Transcrições de Reuniões Comerciais</title>
+<style>
+  :root {
+    --navy: #1E2761;
+    --blue: #2C5AA0;
+    --gold: #F5A623;
+    --red: #D9534F;
+    --green: #28A745;
+    --light-bg: #F0F4F8;
+    --dark-text: #1A1A2E;
+    --muted: #6B7280;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--dark-text);
+    background: #fff;
+    line-height: 1.6;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: #fff;
+    padding: 40px 60px;
+  }
+  .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .header p { font-size: 14px; opacity: 0.85; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 30px 40px; }
+
+  .exec-summary {
+    background: var(--light-bg);
+    border-left: 5px solid var(--gold);
+    padding: 25px 30px;
+    margin: 25px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .exec-summary h2 { color: var(--navy); font-size: 20px; margin-bottom: 12px; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+  }
+  .stat-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .stat-card .number {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .stat-card .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .stat-card.red .number { color: var(--red); }
+  .stat-card.green .number { color: var(--green); }
+  .stat-card.gold .number { color: var(--gold); }
+
+  h2 {
+    color: var(--navy);
+    font-size: 22px;
+    margin: 35px 0 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--gold);
+  }
+  h3 {
+    color: var(--blue);
+    font-size: 17px;
+    margin: 22px 0 10px;
+  }
+
+  .insight-box {
+    background: #FFF8E7;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 15px 0;
+  }
+  .insight-box.red {
+    background: #FDF2F2;
+    border-color: var(--red);
+  }
+  .insight-box.green {
+    background: #F0FFF4;
+    border-color: var(--green);
+  }
+  .insight-box strong { color: var(--navy); }
+
+  .case-study {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .case-study .case-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .case-study .case-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .case-study .case-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .tag-red { background: #FDF2F2; color: var(--red); border: 1px solid var(--red); }
+  .tag-green { background: #F0FFF4; color: var(--green); border: 1px solid var(--green); }
+  .tag-gold { background: #FFF8E7; color: #B8860B; border: 1px solid var(--gold); }
+  .tag-blue { background: #EBF5FF; color: var(--blue); border: 1px solid var(--blue); }
+
+  .case-study .detail { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .case-study .needs { font-size: 14px; margin: 8px 0; }
+  .case-study .verdict { font-size: 14px; font-weight: 600; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 13px;
+  }
+  .comparison-table th {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+  }
+  .comparison-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .comparison-table tr:nth-child(even) { background: var(--light-bg); }
+  .comparison-table tr:hover { background: #E8F0FE; }
+
+  .tier-card {
+    display: inline-block;
+    width: calc(25% - 12px);
+    vertical-align: top;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 5px;
+    text-align: center;
+  }
+  .tier-card.highlight { border-color: var(--gold); background: #FFFDF7; }
+  .tier-card .tier-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+  .tier-card .tier-price { font-size: 22px; font-weight: 800; color: var(--blue); margin: 8px 0; }
+  .tier-card .tier-desc { font-size: 12px; color: var(--muted); }
+
+  .flow-chart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    background: var(--light-bg);
+    border: 2px solid var(--blue);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    text-align: center;
+    min-width: 140px;
+  }
+  .flow-arrow { font-size: 20px; color: var(--gold); font-weight: 800; }
+
+  .quote {
+    font-style: italic;
+    color: #555;
+    border-left: 3px solid var(--gold);
+    padding: 8px 16px;
+    margin: 10px 0;
+    background: #FAFAFA;
+    font-size: 13px;
+  }
+
+  .progress-bar-container {
+    background: #E5E7EB;
+    border-radius: 6px;
+    height: 22px;
+    margin: 6px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  canvas { max-width: 100%; margin: 15px 0; }
+
+  @media (max-width: 800px) {
+    .container { padding: 15px 20px; }
+    .header { padding: 25px 20px; }
+    .tier-card { width: calc(50% - 12px); }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Análise de Transcrições de Reuniões Comerciais</h1>
+  <p>NDM Advogados | 134 transcrições analisadas (Jun/2025 — Mar/2026) | 509.612 palavras processadas | 92 perdas detalhadas 2025</p>
+  <p>Relatório gerado em 11 de Março de 2026</p>
+</div>
+
+<div class="container">
+
+<!-- RESUMO EXECUTIVO -->
+<div class="exec-summary">
+  <h2>Resumo Executivo</h2>
+  <p>A análise de 134 transcrições de calls comerciais revela que a <strong>NDM já possui um portfólio robusto de 20+ produtos de demanda específica</strong> — e esse portfólio vem crescendo como proporção do negócio: de 64% dos ganhos em 2023 para 77% em 2025. O problema não é falta de produto, mas sim o <strong>declínio acelerado da conversão de assessoria jurídica</strong> (de 37% para 32%, com LM caindo para 17%), enquanto leads são cada vez mais direcionados pela natureza de suas necessidades para demandas pontuais.</p>
+  <p style="margin-top:10px;">As transcrições mostram que a maioria dos leads chega com necessidades específicas e circunscritas que se resolvem em semanas, não meses. A análise detalhada de 92 assessorias perdidas em 2025 confirma: <strong>60% dos leads simplesmente desaparecem após receber a proposta</strong>, e os motivos individuais revelam perfis de demanda pontual, startups aguardando investimento, e leads que explicitamente preferiam D.E. <strong>O desafio central é como transformar clientes de demanda específica em clientes de assessoria</strong> — criando um caminho de upsell deliberado, e não tentando encaixar leads pontuais em assessoria desde o primeiro contato.</p>
+</div>
+
+<!-- NÚMEROS-CHAVE -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="number">134</div>
+    <div class="label">Reuniões analisadas</div>
+  </div>
+  <div class="stat-card green">
+    <div class="number">77%</div>
+    <div class="label">Ganhos em 2025 são demanda específica</div>
+  </div>
+  <div class="stat-card red">
+    <div class="number">37%→32%</div>
+    <div class="label">Queda na conversão de assessoria (2023→2025)</div>
+  </div>
+  <div class="stat-card gold">
+    <div class="number">R$1,5M</div>
+    <div class="label">Receita dem. específica 2025 (vs R$125k assessoria)</div>
+  </div>
+  <div class="stat-card red">
+    <div class="number">60%</div>
+    <div class="label">Assessorias perdidas 2025 = "Sem retorno" (50 de 83)</div>
+  </div>
+</div>
+
+<!-- =========================================================== -->
+<h2>1. O Cenário Real: Demanda Específica já é o Motor do Negócio</h2>
+
+<p>A NDM possui um portfólio completo com 20+ produtos de demanda específica (Elaboração/Revisão de Contrato, Consultoria de 1h, Consultoria em Fintech, Subadquirente, Autorização BACEN, entre outros) além da Assessoria Jurídica. Os dados mostram que <strong>demanda específica já representa a maior parte da receita</strong> — e vem crescendo ano a ano, enquanto assessoria declina proporcionalmente.</p>
+
+<h3>Proporção Assessoria vs Demanda Específica nos ganhos</h3>
+
+<table class="comparison-table">
+  <thead>
+    <tr><th>Ano</th><th>Assessoria (ganhos)</th><th>Receita Ass.</th><th>Demanda Esp. (ganhos)</th><th>Receita D.E.</th><th>% D.E.</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2023</td><td>79</td><td>R$136k</td><td>140</td><td>R$965k</td><td><strong>64%</strong></td></tr>
+    <tr><td>2024</td><td>69</td><td>R$162k</td><td>149</td><td>R$1,29M</td><td><strong>68%</strong></td></tr>
+    <tr><td>2025</td><td>50</td><td>R$125k</td><td>171</td><td>R$1,52M</td><td><strong>77%</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="insight-box">
+  <strong>O negócio já migrou:</strong> Em 2025, a demanda específica gerou <strong>12x mais receita</strong> que assessoria (R$1,52M vs R$125k). A NDM não precisa criar demanda específica — ela já é o carro-chefe. O desafio é entender por que assessoria está perdendo relevância e como usar a base de demanda específica como trampolim para assessoria.
+</div>
+
+<h3>Nas calls, as necessidades confirmam o padrão: demandas pontuais predominam</h3>
+
+<div style="margin: 15px 0;">
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:200px; font-size:13px; font-weight:600;">Contrato/Revisão</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:72%; background:var(--blue);">72%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:200px; font-size:13px; font-weight:600;">Societário/Sócio</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:69%; background:var(--blue);">69%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:200px; font-size:13px; font-weight:600;">Startup/Tech</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:66%; background:var(--blue);">66%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:200px; font-size:13px; font-weight:600;">Regulatório/Compliance</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:58%; background:var(--blue);">58%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:200px; font-size:13px; font-weight:600;">Cita "Assessoria"</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:47%; background:var(--gold);">47%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:200px; font-size:13px; font-weight:600;">Cita "Demanda Específica"</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:38%; background:var(--red);">38%</div>
+    </div>
+  </div>
+</div>
+
+<div class="insight-box">
+  <strong>Confirmação pelos dados:</strong> Apenas 47% das calls sequer mencionam "assessoria", e destes, 41 resistem ou direcionam para demanda específica. Os leads já demonstram naturalmente o comportamento que o portfólio da NDM atende — a questão é como qualificar melhor e criar o caminho de demanda específica → assessoria.
+</div>
+
+<!-- =========================================================== -->
+<h2>2. Evidências nas Transcrições: Por Que Assessoria Perde Espaço</h2>
+
+<p>A análise qualitativa das conversas revela padrões recorrentes: leads chegam com necessidades que se encaixam nos produtos de demanda específica da NDM, mas em alguns casos recebem proposta de assessoria como opção principal — gerando atrito desnecessário.</p>
+
+<h3>Casos Reais Extraídos das Transcrições</h3>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Nikollas Campos — Marketplace de CNH (Startup MVP)</span>
+    <span class="case-tag tag-red">NÃO ADEQUADO P/ ASSESSORIA</span>
+  </div>
+  <div class="detail">Vendedor: Filipe + Paula | Nov/2025 | MVP em validação, sem CNPJ</div>
+  <div class="needs"><strong>Demandas reais:</strong> Acordo de sócios (uma vez), contrato social (uma vez), registro de marca, validação de lei</div>
+  <div class="quote">"Lead não manifestou interesse em assessoria anual. Pediu orçamento do projeto pontual."</div>
+  <div class="verdict" style="color:var(--red);">Startup MVP sem receita com 3-4 demandas pontuais. Assessoria de R$21,6k/ano não faz sentido quando o lead precisa de ~R$8-12k em estruturação.</div>
+</div>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Tayrone (Bark) — Startup operando via Instagram</span>
+    <span class="case-tag tag-red">PERDIDO POR MISMATCH</span>
+  </div>
+  <div class="detail">Vendedor: José Roberto | Fev/2026 | MVP operacional, SEM CNPJ</div>
+  <div class="needs"><strong>Demandas reais:</strong> Abertura CNPJ, termos de uso, política de privacidade, registro de marca</div>
+  <div class="quote">"Eu quero ter segurança de que sim, a Bark poderia receber o investimento necessário para que essa parte jurídica ter valido a pena"</div>
+  <div class="verdict" style="color:var(--red);">Lead quer certeza de ROI antes de investir em assessoria. Precisa de estruturação de 30-60 dias, não compromisso anual. Não retornou.</div>
+</div>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Rafael — Republik (App Dali)</span>
+    <span class="case-tag tag-gold">STALLED — PRECISA DE CONSULTORIA ANTES</span>
+  </div>
+  <div class="detail">Vendedor: Laura | Ago/2025 | App em desenvolvimento, não operacional</div>
+  <div class="needs"><strong>Demanda real:</strong> "Somos FinTech ou não?" — consultoria regulatória de 2-4h</div>
+  <div class="verdict" style="color:#B8860B;">Lead precisava de consultoria estratégica ANTES de decidir sobre assessoria. Uma consulta de R$4-6k teria sido a porta de entrada.</div>
+</div>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Fábio — Mobile Stock (Subcredenciadora)</span>
+    <span class="case-tag tag-green">CONVERTEU — VIA HÍBRIDA</span>
+  </div>
+  <div class="detail">Vendedor: José Roberto | Nov/2025 | Operacional desde 2020, R$1,2M Pix/mês</div>
+  <div class="needs"><strong>Demandas:</strong> Estruturação como sub, contratos com bandeiras, compliance PCI+LGPD</div>
+  <div class="quote">"Fábio reconheceu as duas opções e escolheu híbrido: consultoria inicial para testar, depois decidir sobre assessoria."</div>
+  <div class="verdict" style="color:var(--green);">FUNCIONOU porque JR ofereceu entrada em duas fases. Consultoria inicial = teste de confiança, depois upgrade natural para assessoria.</div>
+</div>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Victor Campos — Turbofpay (Subcredenciadora)</span>
+    <span class="case-tag tag-green">CONVERTEU AMBOS</span>
+  </div>
+  <div class="detail">Vendedor: Laura | Dez/2025 | Operacional há 45 dias, 30.000 Pix/dia</div>
+  <div class="needs"><strong>Demandas:</strong> Abertura CNPJ, estruturação sub, compliance, LGPD + pós-operação contínua</div>
+  <div class="quote">"Victor escolheu AMBAS: demanda específica para estruturação + assessoria R$1.800/mês para pós-operação"</div>
+  <div class="verdict" style="color:var(--green);">Converteu porque já estava operando, tinha receita, e entendia que precisava de suporte contínuo PÓS-estruturação.</div>
+</div>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Diógenes Ribeiro — Segurança Patrimonial</span>
+    <span class="case-tag tag-red">DEMANDA PONTUAL CLARA</span>
+  </div>
+  <div class="detail">Vendedor: JR + Laura | Jun/2025 | Empresa de segurança</div>
+  <div class="needs"><strong>Demanda única:</strong> Proteção patrimonial via holding (risco trabalhista)</div>
+  <div class="verdict" style="color:var(--red);">Demanda 100% pontual: "Como proteger patrimônio de ação trabalhista?" = Projeto de holding, R$8-12k, não assessoria anual.</div>
+</div>
+
+<div class="insight-box">
+  <strong>Padrão consistente:</strong> Dos 6 casos, apenas 2 (Fábio e Victor) tinham perfil real de assessoria — e ambos eram operacionais com receita. Os outros 4 se encaixariam perfeitamente nos produtos de demanda específica da NDM (Consultoria de 1h, Elaboração/Revisão de Contrato, Consultoria em Fintech). Nos casos de sucesso, o ponto de virada foi <strong>começar pela demanda específica e depois migrar para assessoria</strong>.
+</div>
+
+<!-- =========================================================== -->
+<h2>3. As Necessidades Confirmam: O Perfil Dominante é de Demanda Específica</h2>
+
+<p>Cruzando as transcrições com os dados do funil, fica evidente que a maioria dos leads tem necessidades que se encaixam nos produtos de demanda específica existentes da NDM — e a conversão confirma isso.</p>
+
+<h3>Tipos de demanda mais frequentes nas calls</h3>
+<table class="comparison-table">
+  <thead>
+    <tr>
+      <th>Tipo de Demanda</th>
+      <th>% das Calls</th>
+      <th>Natureza</th>
+      <th>Aderente a Assessoria?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pagamento / Meio de pagamento / Sub</td>
+      <td><strong>62%</strong></td>
+      <td>Estruturação regulatória (pontual)</td>
+      <td style="color:var(--gold);">Só após operação</td>
+    </tr>
+    <tr>
+      <td>Societário / Holding / Sócio</td>
+      <td><strong>60%</strong></td>
+      <td>Constituição ou reestruturação (pontual)</td>
+      <td style="color:var(--red);">Não — projeto com início/fim</td>
+    </tr>
+    <tr>
+      <td>Regulatório / BACEN / CVM</td>
+      <td><strong>53%</strong></td>
+      <td>Consultoria ou autorização (pontual)</td>
+      <td style="color:var(--gold);">Depende — se contínuo, sim</td>
+    </tr>
+    <tr>
+      <td>Investimento / Rodada / Captação</td>
+      <td><strong>50%</strong></td>
+      <td>Preparação para rodada (pontual)</td>
+      <td style="color:var(--red);">Não — demanda de 30-90 dias</td>
+    </tr>
+    <tr>
+      <td>Abertura de empresa / CNPJ</td>
+      <td><strong>49%</strong></td>
+      <td>Única vez</td>
+      <td style="color:var(--red);">Não</td>
+    </tr>
+    <tr>
+      <td>Compliance</td>
+      <td><strong>44%</strong></td>
+      <td>Implementação (pontual) ou monitoramento (contínuo)</td>
+      <td style="color:var(--gold);">Depende da fase</td>
+    </tr>
+    <tr>
+      <td>Termos de uso / LGPD</td>
+      <td><strong>37%</strong></td>
+      <td>Documentos padrão (única vez)</td>
+      <td style="color:var(--red);">Não — 1-2 documentos</td>
+    </tr>
+    <tr>
+      <td>Trabalhista</td>
+      <td><strong>26%</strong></td>
+      <td>Consulta ou defesa (pontual)</td>
+      <td style="color:var(--red);">Não — caso específico</td>
+    </tr>
+    <tr>
+      <td>Registro de marca</td>
+      <td><strong>19%</strong></td>
+      <td>Única vez</td>
+      <td style="color:var(--red);">Não</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="insight-box red">
+  <strong>Conclusão:</strong> Das 9 demandas mais frequentes, apenas 2-3 são potencialmente recorrentes. A NDM já atende a maioria dessas necessidades com produtos como Consultoria em Fintech, Subadquirente, Autorização BACEN, Elaboração/Revisão de Contrato. O desafio é <strong>qualificar corretamente desde o início</strong> para direcionar ao produto certo — e usar cada demanda específica como porta de entrada para um eventual upgrade a assessoria, quando o perfil permitir.
+</div>
+
+<!-- =========================================================== -->
+<h2>4. A Lacuna: O Que Falta Entre Demanda Específica e Assessoria Full?</h2>
+
+<p>A NDM tem demanda específica de um lado e assessoria ilimitada do outro. Mas as transcrições mostram que existe um espaço intermediário — leads que já usaram demanda específica e precisam de acompanhamento mais frequente, mas não estão prontos para o compromisso anual da assessoria full.</p>
+
+<h3>Sinais nas conversas</h3>
+
+<table class="comparison-table">
+  <thead>
+    <tr>
+      <th>Modelo mencionado</th>
+      <th>% das Calls</th>
+      <th>Interpretação</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Projeto (por projeto, escopo fechado)</td>
+      <td><strong>47%</strong></td>
+      <td>Leads buscam escopo definido com prazo — não compromisso aberto</td>
+    </tr>
+    <tr>
+      <td>Plano (plano básico, intermediário)</td>
+      <td><strong>35%</strong></td>
+      <td>Leads esperam opções tiered, não "tudo ou nada"</td>
+    </tr>
+    <tr>
+      <td>Pacote de horas</td>
+      <td><strong>11%</strong></td>
+      <td>Leads querem pagar pelo que usam, não mensalidade fixa</td>
+    </tr>
+    <tr>
+      <td>Sob demanda</td>
+      <td><strong>2%</strong></td>
+      <td>Leads querem flexibilidade total</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="insight-box green">
+  <strong>Oportunidade clara:</strong> 47% das calls mencionam "projeto" como modelo desejado — e a NDM já atende isso com seus 20+ produtos. A oportunidade está em criar um <strong>produto-ponte</strong> entre demanda específica e assessoria full, para capturar leads pós-projeto que precisam de acompanhamento contínuo mas não estão prontos para o compromisso anual.
+</div>
+
+<h3>Proposta: Assessoria Starter — o elo que falta</h3>
+
+<div style="text-align:center; margin: 20px 0;">
+  <div class="tier-card">
+    <div class="tier-name">Dem. Específica</div>
+    <div class="tier-price">R$500-105k</div>
+    <div class="tier-desc">20+ produtos existentes (Consultoria 1h, Contrato, Fintech, BACEN, etc.) JÁ EXISTE</div>
+  </div>
+  <div class="tier-card highlight">
+    <div class="tier-name">Assessoria Starter</div>
+    <div class="tier-price">R$1.000-1.500/mês</div>
+    <div class="tier-desc">3-6 meses recorrente. Bridge para full. Ideal: pós-projeto com demandas emergentes. OPORTUNIDADE</div>
+  </div>
+  <div class="tier-card">
+    <div class="tier-name">Assessoria Full</div>
+    <div class="tier-price">R$1.800+/mês</div>
+    <div class="tier-desc">Anual, ilimitada. Ideal: operações maduras com 5+ demandas/mês. JÁ EXISTE</div>
+  </div>
+</div>
+
+<!-- =========================================================== -->
+<h2>5. Perfil dos Leads: Por Que Demanda Específica Cresce Naturalmente</h2>
+
+<h3>Setores dos leads nas calls</h3>
+
+<div style="margin: 15px 0;">
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:180px; font-size:13px; font-weight:600;">Tecnologia geral</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:73%; background:var(--navy);">73%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:180px; font-size:13px; font-weight:600;">Fintech / Pagamentos</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:31%; background:var(--blue);">31%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:180px; font-size:13px; font-weight:600;">Contabilidade</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:29%; background:var(--blue);">29%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:180px; font-size:13px; font-weight:600;">Startup (geral)</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:22%; background:var(--gold);">22%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:180px; font-size:13px; font-weight:600;">Saúde</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:14%; background:var(--muted);">14%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:180px; font-size:13px; font-weight:600;">Asset / Gestora</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:13%; background:var(--muted);">13%</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:6px 0;">
+    <span style="width:180px; font-size:13px; font-weight:600;">Cripto / Blockchain</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:10%; background:var(--muted);">10%</div>
+    </div>
+  </div>
+</div>
+
+<p>A grande concentração em <strong>tecnologia (73%) e startups (22%)</strong> explica o declínio da assessoria. Startups e empresas de tech têm um padrão bimodal claro:</p>
+
+<div class="insight-box">
+  <strong>Padrão Startup/Tech:</strong><br>
+  <strong>Fase 1 (pré-operação):</strong> Precisa de estruturação jurídica específica — CNPJ, contrato social, termos de uso, regulatório. Duração: 30-90 dias. NÃO precisa de assessoria.<br>
+  <strong>Fase 2 (pós-operação com receita):</strong> Precisa de suporte contínuo — trabalhista, consumerista, chargebacks, compliance. AQUI faz sentido assessoria.
+</div>
+
+<p>O problema é que a NDM tenta vender o produto da Fase 2 para leads que estão na Fase 1. Resultado: "Sem retorno" e "Mudança de Prioridade".</p>
+
+<!-- =========================================================== -->
+<h2>6. Por Que o Fechamento de Assessoria Vem Diminuindo</h2>
+
+<h3>Evolução da conversão (dados do funil + transcrições)</h3>
+
+<table class="comparison-table">
+  <thead>
+    <tr>
+      <th>Métrica</th>
+      <th>2023</th>
+      <th>2024</th>
+      <th>2025</th>
+      <th>Tendência</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Assessoria: total de leads</td>
+      <td>216</td>
+      <td>205</td>
+      <td>155</td>
+      <td style="color:var(--red);">↓ 28%</td>
+    </tr>
+    <tr>
+      <td>Assessoria: ganhos</td>
+      <td>79</td>
+      <td>69</td>
+      <td>50</td>
+      <td style="color:var(--red);">↓ 37%</td>
+    </tr>
+    <tr>
+      <td>Taxa de conversão</td>
+      <td>37%</td>
+      <td>34%</td>
+      <td>32%</td>
+      <td style="color:var(--red);">↓ 5pp</td>
+    </tr>
+    <tr>
+      <td>LM → Assessoria (conversão)</td>
+      <td>37%</td>
+      <td>31%</td>
+      <td><strong>17%</strong></td>
+      <td style="color:var(--red);">↓↓ 20pp</td>
+    </tr>
+    <tr>
+      <td>Ticket médio ganho</td>
+      <td>R$1.725</td>
+      <td>R$2.349</td>
+      <td>R$2.505</td>
+      <td style="color:var(--green);">↑ 45%</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="insight-box red">
+  <strong>O paradoxo do ticket:</strong> O ticket médio SUBIU (de R$1.725 para R$2.505), mas a conversão CAIU. Isso indica que a NDM está conseguindo fechar apenas os leads de alto valor (operações maduras), enquanto perde toda a cauda longa de leads de demanda pontual. É como se apenas clientes premium comprassem, enquanto 68% dos leads que não têm perfil de assessoria simplesmente desaparecem.
+</div>
+
+<h3>As 7 causas-raiz identificadas nas transcrições</h3>
+
+<div class="case-study">
+  <div class="case-name" style="color:var(--red); font-size:15px;">1. Leads direcionados a assessoria quando o perfil é de demanda específica</div>
+  <p style="margin-top:8px;">73% dos leads nas calls têm indicadores de demanda pontual. A NDM tem os produtos certos para atendê-los — mas em parte dos casos, a assessoria é apresentada como opção principal quando o encaixe natural seria um dos 20+ produtos de demanda específica.</p>
+</div>
+
+<div class="case-study">
+  <div class="case-name" style="color:var(--red); font-size:15px;">2. Mudança no perfil de leads (mais startups early-stage)</div>
+  <p style="margin-top:8px;">O marketing atrai cada vez mais startups em fase pré-operacional (22% das calls). Estes leads precisam de estruturação, não assessoria contínua. O aumento de startups no topo do funil, sem um produto adequado, deprime a conversão.</p>
+</div>
+
+<div class="case-study">
+  <div class="case-name" style="color:var(--red); font-size:15px;">3. "Sem retorno" é sintoma de direcionamento incorreto</div>
+  <p style="margin-top:8px;">"Sem retorno" domina as perdas de assessoria. Na análise detalhada de 92 assessorias perdidas em 2025 (com motivos personalizados), <strong>60% (50 deals, R$143.600)</strong> se classificam como "Sem retorno / Ghostou". As transcrições mostram que leads ghostam quando a proposta não se encaixa — eles não dizem "não", simplesmente desaparecem. Esses leads poderiam ter sido convertidos em demanda específica (Consultoria 1h, Contrato, etc.) ao invés de perdidos.</p>
+</div>
+
+<div class="case-study">
+  <div class="case-name" style="color:var(--red); font-size:15px;">4. "Mudança de Prioridade" = proposta não urgente para o lead</div>
+  <p style="margin-top:8px;">29% dos perdidos por "Mudança de Prioridade" com ticket médio R$3.149. Nas calls, estes leads tinham demandas pontuais que poderiam ter sido resolvidas rapidamente. Ao receberem proposta de compromisso anual, "deixaram para depois" — e o depois nunca veio.</p>
+</div>
+
+<div class="case-study">
+  <div class="case-name" style="color:var(--red); font-size:15px;">5. Falta de caminho formalizado de upsell (demanda → assessoria)</div>
+  <p style="margin-top:8px;">A NDM já tem os produtos de entrada (Consultoria de 1h, Elaboração de Contrato, etc.). Nos casos de sucesso (Fábio, Victor), o que funcionou foi começar pela demanda específica. Mas esse caminho <strong>não está formalizado</strong> — não há automação nem processo deliberado para migrar clientes de demanda específica para assessoria.</p>
+</div>
+
+<div class="case-study">
+  <div class="case-name" style="color:var(--red); font-size:15px;">6. Leads de assessoria perdidos que seriam ganhos como demanda específica</div>
+  <p style="margin-top:8px;">Dos 386 leads perdidos em assessoria, uma parcela significativa tinha perfil claro de demanda pontual. Se direcionados desde o início para os produtos existentes (Consultoria 1h a R$500, Contrato a R$4k, Fintech a R$27k), teriam convertido — e se tornariam candidatos futuros a assessoria.</p>
+</div>
+
+<div class="case-study">
+  <div class="case-name" style="color:var(--red); font-size:15px;">7. LM com qualidade declinante para assessoria</div>
+  <p style="margin-top:8px;">Conversão de LM→Assessoria caiu de 37% (2023) para 17% (2025). O marketing gera leads, mas estes leads vêm com mentalidade de "resolver um problema" (demanda pontual), não "contratar um escritório" (assessoria). A comunicação de marketing pode estar atraindo o perfil errado para o produto oferecido.</p>
+</div>
+
+<h3>Validação com dados reais: Análise detalhada de 92 assessorias perdidas em 2025</h3>
+
+<p>Para validar as causas-raiz acima, analisamos 92 deals de assessoria perdidos em 2025 com motivos de perda personalizados (coluna preenchida manualmente pelo time comercial). A reclassificação qualitativa dos motivos confirma o diagnóstico das transcrições:</p>
+
+<div style="margin: 20px 0;">
+  <div style="display:flex; align-items:center; margin:8px 0;">
+    <span style="width:260px; font-size:13px; font-weight:600;">Sem retorno / Ghostou</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:60%; background:var(--red);">50 deals — R$143.600 (60%)</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:8px 0;">
+    <span style="width:260px; font-size:13px; font-weight:600;">Timing / Projeto pausado</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:14%; background:var(--gold); min-width:180px;">12 deals — R$26.750 (14%)</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:8px 0;">
+    <span style="width:260px; font-size:13px; font-weight:600;">Preço / Concorrência</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:14%; background:var(--blue); min-width:180px;">12 deals — R$25.100 (14%)</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:8px 0;">
+    <span style="width:260px; font-size:13px; font-weight:600;">Preferiu demanda específica</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:6%; background:var(--green); min-width:160px;">5 deals — R$9.000 (6%)</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; margin:8px 0;">
+    <span style="width:260px; font-size:13px; font-weight:600;">Startup sem recursos / Necessidade mudou</span>
+    <div class="progress-bar-container" style="flex:1;">
+      <div class="progress-bar" style="width:5%; background:var(--muted); min-width:150px;">4 deals — R$11.400 (5%)</div>
+    </div>
+  </div>
+</div>
+
+<div class="insight-box red">
+  <strong>60% ghostam — mas por quê?</strong> O motivo dominante é "Sem retorno" (50 de 83 deals com motivo detalhado). Mas ao ler os motivos individualmente, revelam-se padrões ocultos: leads que receberam proposta de assessoria mas precisavam de demanda específica, startups esperando investimento, e leads que simplesmente acharam a proposta inadequada para sua fase. O silêncio é a forma passiva de dizer "isso não é pra mim agora".
+</div>
+
+<h3>Casos reais que ilustram os padrões</h3>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Caroline dos Santos Lima</span>
+    <span class="case-tag tag-green">Preferiu D.E.</span>
+  </div>
+  <div class="detail">Motivo: olhou a proposta e avaliou que não queriam assessoria, apenas os contratos específicos de fintech</div>
+  <div class="verdict" style="color:var(--blue);">→ Lead sabia exatamente o que queria. Propor assessoria gerou atrito desnecessário — a venda direta de D.E. teria sido imediata.</div>
+</div>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Followay / Athos</span>
+    <span class="case-tag tag-gold">Expansão forçada</span>
+  </div>
+  <div class="detail">Motivo: veio buscando apoio jurídico para elaboração de acordo de sócios. Equipe identificou necessidade de apoiar outras frentes (o que caberia melhor na assessoria)</div>
+  <div class="verdict" style="color:var(--red);">→ Caso clássico: lead chegou com demanda pontual, equipe tentou expandir para assessoria, lead desapareceu. Teria fechado acordo de sócios como D.E.</div>
+</div>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Gabriel (startup em MVP)</span>
+    <span class="case-tag tag-gold">Timing</span>
+  </div>
+  <div class="detail">Motivo: startup em MVP que está começando a captar investimento. Esperando o investimento para fechar</div>
+  <div class="verdict" style="color:var(--blue);">→ Perfil de startup early-stage sem budget para assessoria mensal. Uma Consultoria de 1h ou demanda específica pontual manteria o relacionamento até a maturidade.</div>
+</div>
+
+<div class="case-study">
+  <div class="case-header">
+    <span class="case-name">Kleumar</span>
+    <span class="case-tag tag-red">Ghostou após adaptação</span>
+  </div>
+  <div class="detail">Motivo: adaptamos a proposta para uma demanda específica, mas parou de responder</div>
+  <div class="verdict" style="color:var(--red);">→ Equipe fez o movimento certo (pivotar para D.E.), mas já era tarde — o lead já havia desengajado. O direcionamento correto desde a primeira call evitaria a perda.</div>
+</div>
+
+<div class="insight-box green">
+  <strong>Conexão com as transcrições:</strong> Os 92 deals perdidos validam exatamente o que as transcrições mostram — leads com perfil de demanda pontual recebem proposta de assessoria e somem. Os 14% de "Timing/Projeto pausado" (R$26.750) são oportunidades que poderiam ser reativadas com Assessoria Starter quando o projeto avançar. E os 6% que explicitamente "preferiram demanda específica" demonstram que o diagnóstico está correto: o produto certo existia, só não foi oferecido de imediato.
+</div>
+
+<!-- =========================================================== -->
+<h2>7. Framework de Qualificação Proposto</h2>
+
+<p>Baseado nos padrões das 134 transcrições, 5 perguntas definem qual produto oferecer:</p>
+
+<div class="flow-chart">
+  <div class="flow-step" style="background:#FDF2F2; border-color:var(--red);">Não opera / sem receita</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Demanda Específica (Consultoria 1h, Contrato, Fintech, etc.)</div>
+</div>
+
+<div class="flow-chart">
+  <div class="flow-step" style="background:#FFF8E7; border-color:var(--gold);">Opera mas 1-2 demandas claras</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Demanda Específica + opção de Starter</div>
+</div>
+
+<div class="flow-chart">
+  <div class="flow-step" style="background:#F0FFF4; border-color:var(--green);">Opera, receita, múltiplas demandas</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">Assessoria Full</div>
+</div>
+
+<h3>As 5 perguntas de qualificação</h3>
+<table class="comparison-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Pergunta</th>
+      <th>Se NÃO</th>
+      <th>Se SIM</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>"Você já opera / tem receita?"</td>
+      <td>→ Dem. Específica</td>
+      <td>→ Pode ser Starter/Full</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>"Qual é a demanda jurídica principal hoje?"</td>
+      <td>Uma clara → Dem. Específica</td>
+      <td>Múltiplas → Full</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>"Esse problema é recorrente ou uma vez?"</td>
+      <td>Uma vez → Dem. Específica</td>
+      <td>Contínuo → Starter/Full</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>"Com que frequência surgem questões jurídicas?"</td>
+      <td>Raramente → Dem. Específica simples</td>
+      <td>Semanal+ → Full</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>"Como você vê a evolução jurídica nos próximos 12 meses?"</td>
+      <td>Estável → Dem. Específica</td>
+      <td>Crescente → Starter→Full</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- =========================================================== -->
+<h2>8. Simulação de Impacto: Redirecionamento + Assessoria Starter</h2>
+
+<h3>Se leads perdidos de assessoria fossem direcionados a demanda específica existente</h3>
+
+<table class="comparison-table">
+  <thead>
+    <tr>
+      <th>Métrica</th>
+      <th>Cenário Atual</th>
+      <th>Cenário com Melhor Qualificação</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Leads assessoria perdidos (total histórico)</td>
+      <td>386</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>Destes, com perfil de demanda pontual (est.)</td>
+      <td>~250 (65%) → perdidos</td>
+      <td>~250 redirecionados p/ produtos existentes</td>
+    </tr>
+    <tr>
+      <td>Conversão estimada como dem. específica</td>
+      <td>0 (foram perdidos)</td>
+      <td>~100 (40% conv. estimada)</td>
+    </tr>
+    <tr>
+      <td>Receita adicional capturada (ticket médio R$8.889)</td>
+      <td>R$0</td>
+      <td><strong>R$889.000</strong></td>
+    </tr>
+    <tr>
+      <td>Destes que migrariam para assessoria via Starter (15-20%)</td>
+      <td>—</td>
+      <td>~15-20 novos clientes assessoria</td>
+    </tr>
+    <tr>
+      <td>Receita recorrente adicional/ano</td>
+      <td>R$0</td>
+      <td><strong>R$324.000-432.000/ano</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="insight-box green">
+  <strong>Impacto projetado:</strong> Melhor qualificação + Assessoria Starter como ponte não canibalizam a assessoria full — pelo contrário, criam um <strong>pipeline de upsell</strong> alimentado pelos produtos de demanda específica que já são o motor do negócio. A NDM já gera R$1,5M/ano em demanda específica; formalizar o caminho D.E. → Starter → Full pode recuperar assessorias perdidas.
+</div>
+
+<!-- =========================================================== -->
+<h2>9. Outros Insights das Transcrições</h2>
+
+<h3>9.1 Objeção de preço em contexto</h3>
+<p>70% das calls mencionam preço, orçamento ou custo. Mas a análise qualitativa mostra que na maioria dos casos a objeção não é "caro demais" — é "caro para o que eu preciso agora". Leads como Victor (Turbofpay) aceitaram R$1.800/mês sem questionar porque viram valor proporcional às suas múltiplas demandas contínuas.</p>
+
+<div class="insight-box">
+  <strong>Preço é proxy:</strong> Quando um lead diz "é caro", na verdade está dizendo "não vejo por que pagar R$1.800/mês se só preciso de um contrato". A solução não é baixar preço — é oferecer o produto certo.
+</div>
+
+<h3>9.2 O caminho "demanda específica → assessoria" já funciona, mas é informal</h3>
+<p>Produtos como Consultoria de 1h (143 ganhos, maior volume), Elaboração de Contrato (118 ganhos) e Consultoria em Fintech (22 ganhos, ticket R$27k) já demonstram o poder da base de demanda específica. O que falta é um <strong>processo deliberado de upsell</strong>: após concluir uma demanda específica, disparar proposta de Assessoria Starter para clientes com perfil recorrente.</p>
+
+<h3>9.3 Fintechs/Paytechs: padrão bimodal</h3>
+<p>37% dos leads são fintech/paytech. Estes leads têm duas vias distintas: os que precisam de estruturação regulatória complexa (candidatos naturais a assessoria pós-operação) e os que têm uma dúvida pontual ("somos fintech?", "preciso de autorização BACEN?"). A abordagem deve ser diferente para cada via.</p>
+
+<h3>9.4 Leads de indicação se comportam diferente</h3>
+<p>Leads por indicação convertem 32% em assessoria (vs 17% para LM em 2025). Nas transcrições, leads indicados já chegam com "referência de confiança" e tendem a aceitar assessoria mais facilmente. Isso reforça que o problema não é a NDM — é o encaixe produto-lead para quem chega via marketing.</p>
+
+<h3>9.5 "Sem retorno" correlaciona com proposta inadequada — agora com dados concretos</h3>
+<p>Leads perdidos por "Sem retorno" têm média de 9,0 atividades (mais que os ganhos: 8,4). O time comercial está fazendo follow-up, mas o lead simplesmente não responde. A análise detalhada de 92 perdas em 2025 comprova: <strong>60% são "Sem retorno/Ghostou"</strong> (R$143.600 em receita perdida). Os motivos individuais confirmam — Caroline queria só contratos de fintech, Followay queria acordo de sócios, Gabriel esperava captação. O silêncio é a forma passiva de dizer "isso não encaixa na minha necessidade atual".</p>
+
+<!-- =========================================================== -->
+<h2>Conclusão e Recomendações Prioritárias</h2>
+
+<div class="case-study" style="border-left: 5px solid var(--red); border-radius: 0 8px 8px 0;">
+  <div class="case-name" style="font-size:16px;">1. Melhorar a qualificação inicial: direcionar lead ao produto certo desde a primeira call</div>
+  <p style="margin-top:8px;">Implementar o framework de 5 perguntas para classificar o lead (demanda específica vs. assessoria) antes de apresentar proposta. Reduz "Sem retorno" e "Mudança de Prioridade" ao evitar propor assessoria para quem precisa de Consultoria de 1h ou Elaboração de Contrato.</p>
+</div>
+
+<div class="case-study" style="border-left: 5px solid var(--green); border-radius: 0 8px 8px 0;">
+  <div class="case-name" style="font-size:16px;">2. Criar "Assessoria Starter" (R$1.000-1.500/mês, 3-6 meses)</div>
+  <p style="margin-top:8px;">A NDM já tem demanda específica e assessoria full, mas falta a ponte entre os dois. Uma Assessoria Starter de 3-6 meses para clientes que terminaram uma demanda específica e precisam de acompanhamento — sem o compromisso anual da full.</p>
+</div>
+
+<div class="case-study" style="border-left: 5px solid var(--gold); border-radius: 0 8px 8px 0;">
+  <div class="case-name" style="font-size:16px;">3. Formalizar o caminho de upsell: Demanda Específica → Starter → Full</div>
+  <p style="margin-top:8px;">Os casos de sucesso (Fábio, Victor) demonstram que demanda específica é a melhor porta de entrada para assessoria. Criar automação no Pipedrive: quando uma demanda específica é concluída, disparar proposta de Starter ou Full conforme o perfil do cliente.</p>
+</div>
+
+<div class="case-study" style="border-left: 5px solid var(--blue); border-radius: 0 8px 8px 0;">
+  <div class="case-name" style="font-size:16px;">4. Marketing: diferenciar campanhas por perfil de produto</div>
+  <p style="margin-top:8px;">Separar comunicação: campanhas para "resolver um problema jurídico" (geram leads de demanda específica) e campanhas para "ter seu departamento jurídico" (geram leads de assessoria). Hoje, a LM gera majoritariamente perfis de demanda pontual — o que é positivo, desde que o funil esteja preparado para recebê-los adequadamente.</p>
+</div>
+
+<div class="case-study" style="border-left: 5px solid var(--navy); border-radius: 0 8px 8px 0;">
+  <div class="case-name" style="font-size:16px;">5. Medir taxa de upsell: clientes de demanda específica que migram para assessoria</div>
+  <p style="margin-top:8px;">Criar no Pipedrive uma métrica de acompanhamento: dos 460+ clientes que já fizeram demanda específica (2023-2025), quantos compraram assessoria depois? Esse é o melhor indicador de saúde do funil de assessoria e a principal alavanca de crescimento.</p>
+</div>
+
+<div style="background: var(--navy); color: #fff; padding: 25px 30px; border-radius: 8px; margin-top: 30px; text-align: center;">
+  <p style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">A NDM já tem o portfólio certo. O desafio é o caminho entre os produtos.</p>
+  <p style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Demanda específica é a porta de entrada. Assessoria é a retenção.</p>
+  <p style="font-size: 14px; opacity: 0.85; margin-top: 12px;">Formalizar o funil D.E. → Starter → Full transforma cada demanda pontual em oportunidade de receita recorrente.</p>
+</div>
+
+<p style="text-align:center; color:var(--muted); font-size:12px; margin-top:30px;">
+  NDM Advogados — Análise de Transcrições Comerciais | 134 reuniões | Jun/2025 — Mar/2026 | Gerado em 11/03/2026
+</p>
+
+</div>
+</body>
+</html>
